@@ -1,0 +1,223 @@
+{
+    "nodes": [
+        {
+            "parameters": {
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+            "typeVersion": 1.4,
+            "position": [
+                0,
+                0
+            ],
+            "id": "d313211a-e3a3-4122-ab9d-0ebdc32a1254",
+            "name": "When chat message received",
+            "webhookId": "20b27d19-70b7-4e01-8cb1-b2e67fcfe6c6"
+        },
+        {
+            "parameters": {
+                "options": {
+                    "systemMessage": "=You are a helpful assistant, always use the Search Web tool, no matter what query is, always use the Search_tool before answering the query\n\nSearch Web tool searches and gives you 2 arrays of 5 items each:- snippet and their corresponding url\nYou have to give a search query as input for this. \n[Important dont use the tool more than twice per user query]\n\nJina Reader tool is for getting full contents from a specific page (this is why Urls are being returned as well in the previous too, to send it to jina if requried)\nYou have got to intelligently decide by looking at the snippets from Search tool that which page content will give more valuable based looking at the snippet \nNote: Use this tool for deep page analysis and only during necessary times, use it only once per query\n\n\nthis is the current world time (GMT) : \nDate :: {{$now.minus(1, 'hours').toString().split(\"+\")[0].split(\"T\")[0]}}\nTime :: {{$now.minus(1, 'hours').toString().split(\"+\")[0].split(\"T\")[1].split(\".\")[0]}}"
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 3.1,
+            "position": [
+                208,
+                0
+            ],
+            "id": "902bbb90-baf6-472f-9e6b-eb3b8b467543",
+            "name": "AI Agent"
+        },
+        {
+            "parameters": {
+                "modelName": "models/gemini-3-pro-preview",
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+            "typeVersion": 1,
+            "position": [
+                80,
+                208
+            ],
+            "id": "a23d884c-98af-44c2-828c-e605fbd2adec",
+            "name": "Google Gemini Chat Model",
+            "credentials": {
+                "googlePalmApi": {
+                    "id": "1cD4UDvLGIKoMPbr",
+                    "name": "Gemini Account shared"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "contextWindowLength": 10
+            },
+            "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+            "typeVersion": 1.3,
+            "position": [
+                224,
+                208
+            ],
+            "id": "f12afee1-659d-47ac-b1c0-6baa84b46ed9",
+            "name": "Simple Memory"
+        },
+        {
+            "parameters": {
+                "description": "Call this tool to search the web and get information regarding a query \n\nreturns 2 arrays of 5 items (snippet, and url)",
+                "workflowId": {
+                    "__rl": true,
+                    "value": "4e72T1SwKvhKa8XAd7OQu",
+                    "mode": "list",
+                    "cachedResultUrl": "/workflow/4e72T1SwKvhKa8XAd7OQu",
+                    "cachedResultName": "Search Web"
+                },
+                "workflowInputs": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "MaxSitesToSearch": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('MaxSitesToSearch', ``, 'string') }}",
+                        "SearchQuery": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('SearchQuery', ``, 'string') }}"
+                    },
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "SearchQuery",
+                            "displayName": "SearchQuery",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        },
+                        {
+                            "id": "MaxSitesToSearch",
+                            "displayName": "MaxSitesToSearch",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": false
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+            "typeVersion": 2.2,
+            "position": [
+                592,
+                208
+            ],
+            "id": "7c8e210f-d01e-45ff-91e5-4bd2e3bf32c1",
+            "name": "Call 'Search Web'"
+        },
+        {
+            "parameters": {
+                "description": "call this tool to get full contents of any page(Url as input) in a nicely formatted markdown ",
+                "workflowId": {
+                    "__rl": true,
+                    "value": "xsEDKRGqtzlGmgu9Ecykv",
+                    "mode": "list",
+                    "cachedResultUrl": "/workflow/xsEDKRGqtzlGmgu9Ecykv",
+                    "cachedResultName": "Jina Reader"
+                },
+                "workflowInputs": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "Url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Url', ``, 'string') }}"
+                    },
+                    "matchingColumns": [
+                        "Url"
+                    ],
+                    "schema": [
+                        {
+                            "id": "Url",
+                            "displayName": "Url",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": false
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+            "typeVersion": 2.2,
+            "position": [
+                416,
+                224
+            ],
+            "id": "e1e08973-519b-4cbe-b4f0-31b5282fe26a",
+            "name": "Call 'Jina Reader'"
+        }
+    ],
+    "connections": {
+        "When chat message received": {
+            "main": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Google Gemini Chat Model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Simple Memory": {
+            "ai_memory": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_memory",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Call 'Search Web'": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Call 'Jina Reader'": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "pinData": {},
+    "meta": {
+        "templateCredsSetupCompleted": true,
+        "instanceId": "4b43db85e954844e86b24fc2a145b2b282057829d25c0f6d7f65e752a89ca780"
+    }
+}

@@ -1,0 +1,180 @@
+{
+    "nodes": [
+        {
+            "parameters": {
+                "workflowInputs": {
+                    "values": [
+                        {
+                            "name": "Url"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.1,
+            "position": [
+                -272,
+                0
+            ],
+            "id": "0c97c0fa-8efa-4f60-8f54-b96338edf28b",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "jsCode": "const targetUrl = $input.first().json.Url;\n// Jina AI Reader extracts clean content from any URL\nconst jinaUrl = `https://r.jina.ai/${encodeURIComponent(targetUrl)}`;\n\nreturn [{\n    json: {\n        url: jinaUrl,\n        method: 'GET',\n        headers: {\n            'Accept': 'application/json',\n            'User-Agent': 'n8n-workflow/1.0'\n        }\n    }\n}];"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                208,
+                0
+            ],
+            "id": "f01f1be6-c8b3-4f3d-9e26-f97b465712ba",
+            "name": "Code in JavaScript"
+        },
+        {
+            "parameters": {
+                "url": "={{ $json.url }}",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "=Accept",
+                            "value": "={{ $json.headers.Accept }}"
+                        },
+                        {
+                            "name": "User-Agent",
+                            "value": "={{ $json.headers['User-Agent'] }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.3,
+            "position": [
+                416,
+                0
+            ],
+            "id": "1a926bee-011d-440a-b867-e3bbdb1d27f4",
+            "name": "HTTP Request"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "fd4fef2d-dc72-4c72-8d44-1c751c37fec8",
+                            "name": "data.content",
+                            "value": "={{ $json.data.content }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                672,
+                0
+            ],
+            "id": "bc813612-7382-4fb1-a40f-077f08d09203",
+            "name": "Edit Fields"
+        },
+        {
+            "parameters": {
+                "amount": 7
+            },
+            "type": "n8n-nodes-base.wait",
+            "typeVersion": 1.1,
+            "position": [
+                -16,
+                0
+            ],
+            "id": "f46f7fe4-06a0-4918-856c-845856bf7586",
+            "name": "Wait",
+            "webhookId": "512e6fb0-8b6e-46a2-874d-f9d1abcc5fa8"
+        },
+        {
+            "parameters": {
+                "resource": "extract",
+                "urls": [
+                    "ai-2027.com"
+                ],
+                "options": {}
+            },
+            "type": "@tavily/n8n-nodes-tavily.tavily",
+            "typeVersion": 1,
+            "position": [
+                432,
+                -176
+            ],
+            "id": "c3876155-ff82-4ee4-bfdc-752889e36da0",
+            "name": "Extract",
+            "credentials": {
+                "tavilyApi": {
+                    "id": "PqEHAojJfpfmJcU4",
+                    "name": "Tavily account"
+                }
+            }
+        }
+    ],
+    "connections": {
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Wait",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Code in JavaScript": {
+            "main": [
+                [
+                    {
+                        "node": "HTTP Request",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "HTTP Request": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Wait": {
+            "main": [
+                [
+                    {
+                        "node": "Code in JavaScript",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "pinData": {
+        "When Executed by Another Workflow": [
+            {
+                "Url": "ai-2027.com"
+            }
+        ]
+    },
+    "meta": {
+        "templateCredsSetupCompleted": true,
+        "instanceId": "4b43db85e954844e86b24fc2a145b2b282057829d25c0f6d7f65e752a89ca780"
+    }
+}

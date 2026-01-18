@@ -1,0 +1,233 @@
+{
+    "nodes": [
+        {
+            "parameters": {
+                "query": "=filetype:pdf {{ $json.SearchQuery }}",
+                "webSearchOptions": {
+                    "maxResults": "={{ $json.MaxSitesToSearch }}",
+                    "region": "wt-wt",
+                    "safeSearch": -2
+                },
+                "cacheSettings": {
+                    "enableCache": true,
+                    "cacheTTL": 300
+                },
+                "reliabilitySettings": {},
+                "proxySettings": {},
+                "searchFilters": {}
+            },
+            "type": "n8n-nodes-duckduckgo-search.duckDuckGo",
+            "typeVersion": 1,
+            "position": [
+                176,
+                0
+            ],
+            "id": "dbc2b213-8351-481d-b3fe-7c6bc3f90aee",
+            "name": "DuckDuckGo"
+        },
+        {
+            "parameters": {
+                "workflowInputs": {
+                    "values": [
+                        {
+                            "name": "SearchQuery"
+                        },
+                        {
+                            "name": "MaxSitesToSearch"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.1,
+            "position": [
+                -288,
+                0
+            ],
+            "id": "a0def6f3-a0f4-4469-b0ff-c89493f46493",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "6e1ab273-b29a-45c1-b207-39162e1c27b5",
+                            "name": "description",
+                            "value": "={{ $json.description }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "fad60875-ac64-4abe-8be5-4b79bd109b6f",
+                            "name": "url",
+                            "value": "={{ $json.url }}",
+                            "type": "array"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                656,
+                0
+            ],
+            "id": "7e825470-ad75-49c8-aa84-3b6e4a6b93a1",
+            "name": "Edit Fields"
+        },
+        {
+            "parameters": {
+                "fieldsToAggregate": {
+                    "fieldToAggregate": [
+                        {
+                            "fieldToAggregate": "description"
+                        },
+                        {
+                            "fieldToAggregate": "url"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.aggregate",
+            "typeVersion": 1,
+            "position": [
+                416,
+                0
+            ],
+            "id": "f82595e6-d03e-430a-9c4d-97537ede318c",
+            "name": "Aggregate"
+        },
+        {
+            "parameters": {
+                "amount": 10
+            },
+            "type": "n8n-nodes-base.wait",
+            "typeVersion": 1.1,
+            "position": [
+                -64,
+                0
+            ],
+            "id": "7fefc6c4-7f8f-45f4-99a0-ec16b8998171",
+            "name": "Wait",
+            "webhookId": "930f1f38-e0ad-4294-8484-dc605a2c7c03"
+        },
+        {
+            "parameters": {
+                "query": "={{ $json.SearchQuery }}",
+                "options": {
+                    "max_results": "={{ $json.MaxSitesToSearch }}"
+                }
+            },
+            "type": "@tavily/n8n-nodes-tavily.tavily",
+            "typeVersion": 1,
+            "position": [
+                176,
+                192
+            ],
+            "id": "3b7f6b43-131b-47ba-8b42-43341a998fc5",
+            "name": "Search",
+            "credentials": {
+                "tavilyApi": {
+                    "id": "PqEHAojJfpfmJcU4",
+                    "name": "Tavily account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "url": "https://www.googleapis.com/customsearch/v1",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "key",
+                            "value": "YOU_API_KEY"
+                        },
+                        {
+                            "name": "cx",
+                            "value": "YOUR_SEARCH_ENGINE_ID"
+                        },
+                        {
+                            "name": "q",
+                            "value": "filetype:pdf ai 202"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.3,
+            "position": [
+                192,
+                -160
+            ],
+            "id": "0542886e-8a25-4148-bddd-ef52dfdef889",
+            "name": "HTTP Request"
+        }
+    ],
+    "connections": {
+        "DuckDuckGo": {
+            "main": [
+                [
+                    {
+                        "node": "Aggregate",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Wait",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Aggregate": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Wait": {
+            "main": [
+                [
+                    {
+                        "node": "DuckDuckGo",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Search": {
+            "main": [
+                []
+            ]
+        }
+    },
+    "pinData": {
+        "When Executed by Another Workflow": [
+            {
+                "SearchQuery": "ai 2027 paper",
+                "MaxSitesToSearch": 5
+            }
+        ]
+    },
+    "meta": {
+        "templateCredsSetupCompleted": true,
+        "instanceId": "4b43db85e954844e86b24fc2a145b2b282057829d25c0f6d7f65e752a89ca780"
+    }
+}
